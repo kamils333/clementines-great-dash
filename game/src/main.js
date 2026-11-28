@@ -277,7 +277,7 @@ function renderPlaying() {
     else drawHazard(ctx, entity, run.scrollDistance);
   }
   drawFarmer(ctx, run.farmer, run.player.x);
-  drawPlayer(ctx, run.player);
+  drawPlayer(ctx, run.player, 1.15);
   if (run.farmer.dialogueT > 0) {
     drawSpeechBubble(ctx, run.farmer.dialogueLine, run.player.x, 300);
   }

@@ -5,7 +5,7 @@
 import { CANVAS_H, CANVAS_W, HAZARD_KINDS, LANE_X, TOTAL_FARM_DISTANCE, TURKEY_Y } from './config.js';
 import { hazardScreenY } from './hazards.js';
 import { isDucking, isInvincibleFlash, isJumping, jumpProgress } from './player.js';
-import { farmerVisualOffset, isFarmerLunging } from './farmer.js';
+import { farmerProximityFraction, isFarmerLunging } from './farmer.js';
 
 const DECOR_COLORS = {
   fencePost: '#8a6a3a',
@@ -60,11 +60,26 @@ export function drawBackground(ctx, zone, worldDistance) {
 }
 
 function drawMarginDecorations(ctx, zone, worldDistance) {
-  const scrollOffset = (worldDistance * 0.4) % 180;
-  for (let i = 0; i < 3; i++) {
-    const y = -scrollOffset + i * 180 + 20;
-    drawDecor(ctx, zone.decorations[i % zone.decorations.length], 48, y, 0.75);
-    drawDecor(ctx, zone.decorations[(i + 1) % zone.decorations.length], CANVAS_W - 48, y, 0.75);
+  const rowSpacing = 118;
+  const scrollOffset = (worldDistance * 0.4) % rowSpacing;
+  const rows = Math.ceil(CANVAS_H / rowSpacing) + 1;
+  for (let i = 0; i < rows; i++) {
+    const y = -scrollOffset + i * rowSpacing + 20;
+    drawDecor(ctx, zone.decorations[i % zone.decorations.length], 46, y, 0.72);
+    drawDecor(ctx, zone.decorations[(i + 2) % zone.decorations.length], CANVAS_W - 46, y, 0.72);
+  }
+
+  // smaller ground clutter in the gaps between lanes, on its own slower scroll so it never
+  // lines up with the margins and the ground never reads as two empty gutters either side
+  const innerSpacing = 150;
+  const innerOffset = (worldDistance * 0.4) % innerSpacing;
+  const innerRows = Math.ceil(CANVAS_H / innerSpacing) + 1;
+  const innerX = [(LANE_X[0] + LANE_X[1]) / 2, (LANE_X[1] + LANE_X[2]) / 2];
+  for (let i = 0; i < innerRows; i++) {
+    const y = -innerOffset + i * innerSpacing + 70;
+    innerX.forEach((x, col) => {
+      drawDecor(ctx, zone.decorations[(i + col) % zone.decorations.length], x, y, 0.4);
+    });
   }
 }
 
@@ -379,10 +394,10 @@ export function drawPickup(ctx, pickup, scrollDistance) {
   ctx.restore();
 }
 
-export function drawFarmer(ctx, farmer, playerLaneX) {
-  const offset = farmerVisualOffset(farmer);
-  const y = TURKEY_Y + offset;
-  const scale = lerp(1.25, 0.72, offset / 112);
+export function drawFarmer(ctx, farmer, playerLaneX, illustrationScale = 1) {
+  const proximityT = farmerProximityFraction(farmer);
+  const y = lerp(CANVAS_H + 60, TURKEY_Y + 20, proximityT);
+  const scale = lerp(0.74, 1.28, proximityT) * illustrationScale;
   const lunging = isFarmerLunging(farmer);
   const bob = Math.sin(farmer.lungePhase) * (lunging ? 6 : 3);
 
@@ -438,7 +453,7 @@ export function drawFarmer(ctx, farmer, playerLaneX) {
   ctx.restore();
 }
 
-export function drawPlayer(ctx, player) {
+export function drawPlayer(ctx, player, illustrationScale = 1) {
   const jumping = isJumping(player);
   const ducking = isDucking(player);
   const jumpArc = jumping ? Math.sin(jumpProgress(player) * Math.PI) : 0;
@@ -448,6 +463,7 @@ export function drawPlayer(ctx, player) {
 
   ctx.save();
   ctx.translate(player.x, TURKEY_Y - liftY);
+  ctx.scale(illustrationScale, illustrationScale);
 
   // shadow shrinks as the turkey lifts off the ground
   ctx.fillStyle = `rgba(0,0,0,${0.3 - jumpArc * 0.18})`;

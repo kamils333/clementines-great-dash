@@ -9,9 +9,6 @@ export const LANE_X = [190, 480, 770];
 export const LANE_COUNT = LANE_X.length;
 
 export const TURKEY_Y = 430;
-export const FARMER_GAP_MIN_OFFSET = 16;
-export const FARMER_GAP_MAX_OFFSET = 112;
-export const FARMER_GAP_VISUAL_SCALE = 0.2;
 
 export const STORAGE_KEY = 'clementines-great-dash/save-v1';
 

@@ -7,9 +7,6 @@ import {
   BASE_CATCHUP_PER_SEC,
   CORN_GAP_BONUS,
   DODGE_GAP_BONUS,
-  FARMER_GAP_MAX_OFFSET,
-  FARMER_GAP_MIN_OFFSET,
-  FARMER_GAP_VISUAL_SCALE,
   HIT_GAP_PENALTY,
   MAX_GAP,
   ZONE_CATCHUP_STEP,
@@ -25,9 +22,11 @@ export function createFarmer(startGap) {
   };
 }
 
-export function farmerVisualOffset(farmer) {
+// 0 when Pruitt is at his farthest, 1 when he is right on Clementine's heels: render.js uses
+// this to decide how much of him has risen into view from the bottom edge of the screen.
+export function farmerProximityFraction(farmer) {
   const t = Math.max(0, Math.min(1, farmer.gap / MAX_GAP));
-  return FARMER_GAP_MIN_OFFSET + t * (FARMER_GAP_MAX_OFFSET - FARMER_GAP_MIN_OFFSET);
+  return 1 - t;
 }
 
 export function isFarmerLunging(farmer) {

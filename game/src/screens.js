@@ -71,12 +71,36 @@ export function drawTitleScreen(ctx, save, muted) {
   ctx.arc(810, 90, 90, 0, Math.PI * 2);
   ctx.fill();
 
-  // distant tree line and barn
+  // clouds drifting in the upper sky
+  ctx.save();
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  for (const [cx, cy, s] of [[90, 60, 1], [360, 40, 0.75], [620, 70, 0.6], [900, 55, 0.85]]) {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 34 * s, 13 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 24 * s, cy + 4 * s, 22 * s, 10 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 22 * s, cy + 5 * s, 20 * s, 9 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // a pair of birds
+  ctx.strokeStyle = 'rgba(80,50,26,0.55)';
+  ctx.lineWidth = 2;
+  for (const [bx, by] of [[470, 50], [510, 68], [545, 48]]) {
+    ctx.beginPath();
+    ctx.moveTo(bx - 9, by + 4);
+    ctx.quadraticCurveTo(bx, by - 6, bx + 9, by + 4);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // distant farm buildings and tree line
   ctx.save();
   ctx.globalAlpha = 0.5;
-  drawDecor(ctx, 'barn', 140, 420, 1.1);
+  drawDecor(ctx, 'barn', 110, 420, 1.1);
+  drawDecor(ctx, 'beehive', 180, 432, 1.6);
   drawDecor(ctx, 'appleTree', 700, 420, 0.9);
   drawDecor(ctx, 'appleTree', 790, 430, 0.7);
+  drawDecor(ctx, 'haybale', 610, 440, 0.8);
+  drawDecor(ctx, 'haybale', 850, 442, 0.8);
   ctx.restore();
 
   ctx.strokeStyle = 'rgba(90,58,26,0.6)';
@@ -99,17 +123,18 @@ export function drawTitleScreen(ctx, save, muted) {
     ctx.fill();
   }
 
-  // hero illustration: Clementine fleeing Farmer Pruitt, drawn with the real game sprites
-  const heroPlayer = { x: 430, jumpT: 0, ducking: false, duckT: 0, hitFlashT: 0, waddlePhase: performance.now() / 90 };
-  const heroFarmer = { gap: 48, lungePhase: performance.now() / 180, dialogueLine: '', dialogueT: 0 };
-  drawFarmer(ctx, heroFarmer, heroPlayer.x);
-  drawPlayer(ctx, heroPlayer);
-
   ctx.save();
   ctx.fillStyle = 'rgba(28,18,10,0.42)';
   roundRect(ctx, 100, 96, CANVAS_W - 200, 208, 18);
   ctx.fill();
   ctx.restore();
+
+  // hero illustration: Clementine fleeing Farmer Pruitt, drawn with the real game sprites,
+  // off to one side so neither the text panel nor the buttons ever cover her
+  const heroPlayer = { x: 235, jumpT: 0, ducking: false, duckT: 0, hitFlashT: 0, waddlePhase: performance.now() / 90 };
+  const heroFarmer = { gap: 60, lungePhase: performance.now() / 180, dialogueLine: '', dialogueT: 0 };
+  drawFarmer(ctx, heroFarmer, heroPlayer.x, 1.35);
+  drawPlayer(ctx, heroPlayer, 1.35);
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fff3da';
