@@ -26,6 +26,12 @@ const DECOR_COLORS = {
   ovenGlow: '#e8762f',
   potSteam: '#e8e8e8',
   carvingKnife: '#c9ccd0',
+  cornStalk: '#c9b23a',
+  crowPerch: '#3a2e1c',
+  wheelbarrow: '#9a5a2e',
+  lanternGlow: '#f0c25a',
+  reeds: '#6a8a4a',
+  lilyPad: '#4a7a4a',
 };
 
 function lerp(a, b, t) {
@@ -232,6 +238,75 @@ export function drawDecor(ctx, name, x, y, scale) {
         ctx.fill();
       }
       break;
+    case 'cornStalk':
+      ctx.fillStyle = '#4f7a2e';
+      ctx.fillRect(-4, -46, 8, 56);
+      ctx.fillStyle = DECOR_COLORS.cornStalk;
+      for (const dy of [-44, -30]) {
+        ctx.beginPath();
+        ctx.ellipse(8, dy, 10, 5, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    case 'crowPerch':
+      ctx.fillStyle = '#8a6a3a';
+      ctx.fillRect(-3, -4, 6, 30);
+      ctx.fillStyle = DECOR_COLORS.crowPerch;
+      ctx.beginPath();
+      ctx.ellipse(6, -10, 9, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(14, -11);
+      ctx.lineTo(20, -9);
+      ctx.lineTo(14, -7);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    case 'wheelbarrow':
+      ctx.fillStyle = DECOR_COLORS.wheelbarrow;
+      ctx.fillRect(-16, -8, 32, 12);
+      ctx.fillStyle = '#3a3a3a';
+      ctx.beginPath();
+      ctx.arc(0, 8, 6, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    case 'lanternGlow': {
+      const glow = ctx.createRadialGradient(0, -20, 2, 0, -20, 26);
+      glow.addColorStop(0, 'rgba(240,194,90,0.85)');
+      glow.addColorStop(1, 'rgba(240,194,90,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, -20, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#3a2c1a';
+      ctx.fillRect(-2, -20, 4, 24);
+      ctx.fillStyle = DECOR_COLORS.lanternGlow;
+      ctx.fillRect(-6, -28, 12, 14);
+      break;
+    }
+    case 'reeds':
+      ctx.strokeStyle = DECOR_COLORS.reeds;
+      ctx.lineWidth = 3;
+      for (const dx of [-10, 0, 10, 18]) {
+        ctx.beginPath();
+        ctx.moveTo(dx, 10);
+        ctx.quadraticCurveTo(dx + 4, -14, dx + 2, -30);
+        ctx.stroke();
+      }
+      break;
+    case 'lilyPad':
+      ctx.fillStyle = DECOR_COLORS.lilyPad;
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 18, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#3a6a3a';
+      ctx.beginPath();
+      ctx.moveTo(0, 4);
+      ctx.lineTo(16, 2);
+      ctx.lineTo(10, 7);
+      ctx.closePath();
+      ctx.fill();
+      break;
     default:
       ctx.beginPath();
       ctx.arc(0, 0, 10, 0, Math.PI * 2);
@@ -264,11 +339,28 @@ export function drawHazard(ctx, hazard, scrollDistance) {
     case 'pumpkin':
     case 'flower pot':
     case 'rolling bucket':
-      ctx.fillStyle = hazard.label === 'pumpkin' ? '#d9752a' : hazard.label === 'fallen apples' ? '#c23b2e' : '#c9a35a';
+    case 'fallen corncob':
+    case 'mud slick': {
+      const hurdleColors = {
+        pumpkin: '#d9752a',
+        'fallen apples': '#c23b2e',
+        'fallen corncob': '#e8c23a',
+        'mud slick': '#5c4428',
+      };
+      ctx.fillStyle = hurdleColors[hazard.label] ?? '#c9a35a';
       ctx.beginPath();
-      ctx.ellipse(0, 0, 22, 16, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, hazard.label === 'mud slick' ? 28 : 22, hazard.label === 'mud slick' ? 11 : 16, 0, 0, Math.PI * 2);
       ctx.fill();
+      if (hazard.label === 'fallen corncob') {
+        ctx.fillStyle = '#8a6a1a';
+        for (const dx of [-8, 0, 8]) {
+          ctx.beginPath();
+          ctx.arc(dx, 0, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
       break;
+    }
     case 'pitchfork swing':
       ctx.strokeStyle = '#7a5a34';
       ctx.lineWidth = 6;
@@ -336,11 +428,65 @@ export function drawHazard(ctx, hazard, scrollDistance) {
     case 'beehive buzz':
     case 'Biscuit the dog':
     case 'boiling pot steam':
-      ctx.fillStyle = hazard.label === 'tractor' ? '#3b7a3e' : hazard.label === 'Biscuit the dog' ? '#8a5a34' : '#caa23a';
+    case 'grain cart':
+    case 'pumpkin cart':
+    case 'snapping turtle': {
+      const blockerColors = {
+        tractor: '#3b7a3e',
+        'Biscuit the dog': '#8a5a34',
+        'grain cart': '#8a6a2e',
+        'pumpkin cart': '#c9742a',
+        'snapping turtle': '#4a6a3a',
+      };
+      ctx.fillStyle = blockerColors[hazard.label] ?? '#caa23a';
       ctx.fillRect(-40, -22, 80, 36);
       ctx.fillStyle = 'rgba(0,0,0,0.15)';
       ctx.fillRect(-40, -22, 80, 8);
+      if (hazard.label === 'snapping turtle') {
+        ctx.fillStyle = '#2f4a26';
+        ctx.beginPath();
+        ctx.ellipse(0, -4, 22, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e8c23a';
+        ctx.beginPath();
+        ctx.moveTo(18, -4);
+        ctx.lineTo(30, -8);
+        ctx.lineTo(30, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
       break;
+    }
+    case 'crow swoop': {
+      const swoop = Math.sin(hazard.distance * 0.015) * 14;
+      ctx.fillStyle = '#241c14';
+      ctx.beginPath();
+      ctx.moveTo(-28, -10 + swoop);
+      ctx.lineTo(0, -2 + swoop);
+      ctx.lineTo(28, -10 + swoop);
+      ctx.lineTo(0, 6 + swoop);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
+    case 'hay hook': {
+      const swing = Math.sin(hazard.distance * 0.02) * 0.4;
+      ctx.save();
+      ctx.rotate(swing);
+      ctx.strokeStyle = '#6a5a3a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -46);
+      ctx.lineTo(0, -4);
+      ctx.stroke();
+      ctx.strokeStyle = '#9aa0a6';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 6, 10, Math.PI, Math.PI * 1.9);
+      ctx.stroke();
+      ctx.restore();
+      break;
+    }
     case 'loose hen':
       ctx.fillStyle = '#f2ead9';
       ctx.beginPath();

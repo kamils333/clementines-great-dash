@@ -27,10 +27,16 @@ export function zoneProgress(distance) {
   return (wrapped - zone.distanceStart) / (zone.distanceEnd - zone.distanceStart);
 }
 
+// Tuned so the last zone (Kitchen Threshold, index 9) lands on the same speed and spawn
+// pace the old 6-zone farm's Kitchen Threshold (index 5) had, however many zones ZONES holds.
+const FINAL_ZONE_INDEX = ZONES.length - 1;
+const SPEED_STEP = (350 - 230) / FINAL_ZONE_INDEX;
+const SPAWN_STEP = (1.05 - 0.7) / FINAL_ZONE_INDEX;
+
 export function speedForDistance(distance, endless) {
   const zoneIndex = Math.max(0, zoneIndexForDistance(distance));
   const lap = endless ? lapCountForDistance(distance) : 0;
-  const base = 230 + zoneIndex * 24;
+  const base = 230 + zoneIndex * SPEED_STEP;
   const lapBoost = lap * 30;
   return Math.min(620, base + lapBoost);
 }
@@ -38,7 +44,7 @@ export function speedForDistance(distance, endless) {
 export function spawnIntervalForDistance(distance, endless) {
   const zoneIndex = Math.max(0, zoneIndexForDistance(distance));
   const lap = endless ? lapCountForDistance(distance) : 0;
-  const base = 1.05 - zoneIndex * 0.07 - lap * 0.08;
+  const base = 1.05 - zoneIndex * SPAWN_STEP - lap * 0.08;
   return Math.max(0.42, base);
 }
 

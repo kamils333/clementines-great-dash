@@ -2,7 +2,7 @@
 // with the buttons a mouse click or tap resolves against. getButtons() is the single source of
 // truth for hit-testing so drawing and input never drift apart.
 
-import { ACHIEVEMENTS, CANVAS_H, CANVAS_W, UPGRADES } from './config.js';
+import { ACHIEVEMENTS, CANVAS_H, CANVAS_W, UPGRADES, ZONES } from './config.js';
 import { ownsUpgrade } from './storage.js';
 import { drawDecor, drawFarmer, drawPlayer } from './render.js';
 
@@ -249,7 +249,7 @@ export function drawEndScreen(ctx, result, stats, newlyUnlocked, save) {
   ctx.font = '600 18px "Trebuchet MS", "Segoe UI", sans-serif';
   const lines = [
     `Score ${Math.floor(stats.score)}  ·  Distance ${Math.floor(stats.distance)}`,
-    `Corn gathered ${stats.cornThisRun}  ·  Zones cleared ${stats.zonesCleared}/6`,
+    `Corn gathered ${stats.cornThisRun}  ·  Zones cleared ${stats.zonesCleared}/${ZONES.length}`,
     `Lives lost ${stats.livesLost}  ·  Clean dodges ${stats.dodgeCount}`,
   ];
   lines.forEach((line, i) => ctx.fillText(line, CANVAS_W / 2, 190 + i * 26));

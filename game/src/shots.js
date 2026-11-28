@@ -22,9 +22,9 @@ export function applyShotPreset(params, context) {
   if (params.shot === 'chase') {
     startRun(false);
     const run = gs.run;
-    run.scrollDistance = 6050;
-    run.score = 2140;
-    run.cornThisRun = 18;
+    run.scrollDistance = 10400; // well inside Kitchen Threshold (9690-11190)
+    run.score = 3140;
+    run.cornThisRun = 24;
     run.lives = 1;
     run.farmer.gap = 150;
     run.farmer.dialogueLine = 'This is it, bird, dinner time!';
@@ -37,20 +37,21 @@ export function applyShotPreset(params, context) {
     return;
   }
 
-  if (params.shot === 'garden') {
+  if (params.shot === 'patch') {
     startRun(false);
     const run = gs.run;
-    run.scrollDistance = 2280;
-    run.score = 640;
-    run.cornThisRun = 7;
+    run.scrollDistance = 3100; // mid Hollowgourd Pumpkin Patch (2660-3660)
+    run.score = 980;
+    run.cornThisRun = 11;
     run.lives = 3;
-    run.farmer.gap = 210;
-    run.farmer.dialogueLine = 'Not through my garden you don’t!';
+    run.farmer.gap = 230;
+    run.farmer.dialogueLine = "Don't trip on my gourds now!";
     run.farmer.dialogueT = 3;
     run.entities = [
       { id: 9101, type: 'hazard', kind: 'overhead', label: 'scarecrow swipe', lane: 0, spawnLane: 0, distance: run.scrollDistance + 210, resolved: false },
       { id: 9102, type: 'hazard', kind: 'hurdle', label: 'pumpkin', lane: 2, spawnLane: 2, distance: run.scrollDistance + 280, resolved: false },
-      { id: 9103, type: 'pickup', kind: 'acorn', lane: 1, distance: run.scrollDistance + 150, resolved: false },
+      { id: 9103, type: 'hazard', kind: 'blocker', label: 'pumpkin cart', lane: 1, spawnLane: 1, distance: run.scrollDistance + 440, resolved: false },
+      { id: 9104, type: 'pickup', kind: 'acorn', lane: 1, distance: run.scrollDistance + 150, resolved: false },
     ];
     return;
   }
@@ -58,13 +59,13 @@ export function applyShotPreset(params, context) {
   if (params.shot === 'escaped') {
     startRun(false);
     const run = gs.run;
-    run.scrollDistance = 7000;
-    run.score = 3380;
-    run.cornThisRun = 24;
+    run.scrollDistance = 11190;
+    run.score = 4920;
+    run.cornThisRun = 34;
     run.livesLost = 1;
-    run.dodgeCount = 14;
-    run.nestEggEarned = 30;
-    run.highestZoneCleared = 5;
+    run.dodgeCount = 22;
+    run.nestEggEarned = 44;
+    run.highestZoneCleared = 9;
     context.endRun('escaped');
     return;
   }
